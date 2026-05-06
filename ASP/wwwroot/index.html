@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Finance Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar-item:hover { background: #374151; transition: 0.3s; }
+        .active-section { background: #1f2937; border-left: 4px solid #3b82f6; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+
+    <!-- LOGIN SCREEN -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center bg-gray-950">
+        <div class="bg-gray-800 p-8 rounded-2xl shadow-2xl w-full max-w-md border border-gray-700">
+            <div class="text-center mb-8">
+                <i class="fas fa-wallet text-5xl text-blue-500 mb-4"></i>
+                <h2 id="auth-title" class="text-3xl font-bold">Welcome Back</h2>
+                <p id="auth-sub" class="text-gray-400">Login to manage your finances</p>
+            </div>
+            <div class="space-y-4">
+                <input id="auth-name" type="text" placeholder="Full Name" class="hidden w-full p-3 bg-gray-700 rounded-lg border border-gray-600 focus:outline-none focus:border-blue-500">
+                <input id="auth-email" type="email" placeholder="Email Address" class="w-full p-3 bg-gray-700 rounded-lg border border-gray-600 focus:outline-none focus:border-blue-500">
+                <input id="auth-pass" type="password" placeholder="Password" class="w-full p-3 bg-gray-700 rounded-lg border border-gray-600 focus:outline-none focus:border-blue-500">
+                <button onclick="handleAuth()" id="auth-btn" class="w-full py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-bold transition">Login</button>
+            </div>
+            <p class="mt-6 text-center text-sm text-gray-400">
+                <span id="auth-toggle-text">Don't have an account?</span>
+                <a href="javascript:void(0)" onclick="toggleAuthMode()" id="auth-toggle-link" class="text-blue-500 hover:underline">Register</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="main-app" class="hidden flex h-screen overflow-hidden">
+        <aside class="w-64 bg-gray-800 border-r border-gray-700 flex flex-col">
+            <div class="p-6 text-2xl font-bold flex items-center gap-2">
+                <i class="fas fa-chart-line text-blue-500"></i> FinancePro
+            </div>
+            <div class="px-6 mb-4 flex gap-2">
+                <button onclick="setLanguage('en')" class="text-xs bg-gray-700 px-2 py-1 rounded hover:bg-blue-600 transition">EN</button>
+                <button onclick="setLanguage('ru')" class="text-xs bg-gray-700 px-2 py-1 rounded hover:bg-blue-600 transition">RU</button>
+                <button onclick="setLanguage('az')" class="text-xs bg-gray-700 px-2 py-1 rounded hover:bg-blue-600 transition">AZ</button>
+            </div>
+            <nav class="flex-1 px-4 space-y-2">
+                <a href="#" onclick="showSection('dashboard')" class="sidebar-item flex items-center p-3 rounded-lg active-section" id="nav-dashboard">
+                    <i class="fas fa-home w-8"></i> <span data-i18n="dashboard">Dashboard</span>
+                </a>
+                <a href="#" onclick="showSection('transactions')" class="sidebar-item flex items-center p-3 rounded-lg" id="nav-transactions">
+                    <i class="fas fa-exchange-alt w-8"></i> <span data-i18n="transactions">Transactions</span>
+                </a>
+                <a href="#" onclick="showSection('accounts')" class="sidebar-item flex items-center p-3 rounded-lg" id="nav-accounts">
+                    <i class="fas fa-university w-8"></i> <span data-i18n="accounts">Accounts</span>
+                </a>
+                <a href="#" onclick="showSection('budgets')" class="sidebar-item flex items-center p-3 rounded-lg" id="nav-budgets">
+                    <i class="fas fa-piggy-bank w-8"></i> <span data-i18n="budgets">Budgets</span>
+                </a>
+                <a href="#" onclick="showSection('goals')" class="sidebar-item flex items-center p-3 rounded-lg" id="nav-goals">
+                    <i class="fas fa-bullseye w-8"></i> <span data-i18n="goals">Goals</span>
+                </a>
+                <a href="#" onclick="showSection('currency')" class="sidebar-item flex items-center p-3 rounded-lg" id="nav-currency">
+                    <i class="fas fa-coins w-8"></i> <span data-i18n="currency">Currency Calc</span>
+                </a>
+            </nav>
+            <div class="p-4 border-t border-gray-700">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center font-bold" id="user-avatar">?</div>
+                    <div>
+                        <p class="text-sm font-bold" id="user-name">User Name</p>
+                        <p class="text-xs text-gray-400" id="user-email">email@pro.com</p>
+                    </div>
+                </div>
+                <button onclick="logout()" class="w-full py-2 bg-red-600/20 hover:bg-red-600 text-red-500 hover:text-white rounded-lg transition text-sm">
+                    <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <main class="flex-1 overflow-y-auto bg-gray-900 p-8">
+            <section id="sec-dashboard" class="space-y-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-gray-800 p-6 rounded-2xl border border-gray-700">
+                        <p class="text-gray-400 text-sm" data-i18n="total_balance">Total Balance</p>
+                        <h3 class="text-3xl font-bold text-blue-400" id="total-balance">$0.00</h3>
+                    </div>
+                    <div class="bg-gray-800 p-6 rounded-2xl border border-gray-700">
+                        <p class="text-gray-400 text-sm" data-i18n="income">Total Income</p>
+                        <h3 class="text-3xl font-bold text-green-400" id="total-income">$0.00</h3>
+                    </div>
+                    <div class="bg-gray-800 p-6 rounded-2xl border border-gray-700">
+                        <p class="text-gray-400 text-sm" data-i18n="expense">Total Expenses</p>
+                        <h3 class="text-3xl font-bold text-red-400" id="total-expense">$0.00</h3>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-gray-800 p-6 rounded-2xl border border-gray-700">
+                        <h4 class="text-xl font-bold mb-4">Cash Flow</h4>
+                        <canvas id="barChart" height="200"></canvas>
+                    </div>
+                    <div class="bg-gray-800 p-6 rounded-2xl border border-gray-700">
+                        <h4 class="text-xl font-bold mb-4">Expenses by Category</h4>
+                        <canvas id="pieChart" height="200"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-transactions" class="hidden space-y-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold" data-i18n="transactions">Transaction History</h2>
+                    <button onclick="openModal('transaction-modal')" class="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+                        <i class="fas fa-plus mr-2"></i> Add Transaction
+                    </button>
+                </div>
+                <div class="bg-gray-800 rounded-2xl overflow-hidden border border-gray-700">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-gray-700">
+                            <tr><th class="p-4">Date</th><th class="p-4">Description</th><th class="p-4">Category</th><th class="p-4">Amount</th><th class="p-4">Action</th></tr>
+                        </thead>
+                        <tbody id="transaction-list"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="sec-accounts" class="hidden space-y-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold" data-i18n="accounts">Manage Accounts</h2>
+                    <button onclick="openModal('account-modal')" class="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+                        <i class="fas fa-plus mr-2"></i> New Account
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="account-list"></div>
+            </section>
+
+            <section id="sec-budgets" class="hidden space-y-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold" data-i18n="budgets">Monthly Budgets</h2>
+                    <button onclick="openModal('budget-modal')" class="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+                        <i class="fas fa-plus mr-2"></i> Set Budget
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="budget-list"></div>
+            </section>
+
+            <section id="sec-goals" class="hidden space-y-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold" data-i18n="goals">Savings Goals</h2>
+                    <button onclick="openModal('goal-modal')" class="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+                        <i class="fas fa-plus mr-2"></i> New Goal
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="goal-list"></div>
+            </section>
+
+            <section id="sec-currency" class="hidden space-y-6">
+                <h2 class="text-2xl font-bold" data-i18n="currency">Currency Converter</h2>
+                <div class="bg-gray-800 p-8 rounded-2xl border border-gray-700 max-w-2xl mx-auto">
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">From</label>
+                            <div class="flex gap-2">
+                                <input id="cur-amount" type="number" value="1" class="w-full p-3 bg-gray-700 rounded-lg border border-gray-600">
+                                <select id="cur-from" class="p-3 bg-gray-700 rounded-lg border border-gray-600"></select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">To</label>
+                            <select id="cur-target" class="w-full p-3 bg-gray-700 rounded-lg border border-gray-600"></select>
+                        </div>
+                    </div>
+                    <button onclick="convertCurrency()" class="w-full py-4 bg-blue-600 rounded-lg font-bold hover:bg-blue-700 transition" data-i18n="convert">Compare Rates</button>
+                    <div id="cur-result" class="mt-8 text-center text-4xl font-bold text-yellow-400"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODALS -->
+    <div id="modal-overlay" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div id="transaction-modal" class="hidden bg-gray-800 p-6 rounded-2xl w-full max-w-md border border-gray-700">
+            <h3 class="text-xl font-bold mb-4">Add Transaction</h3>
+            <div class="space-y-4">
+                <input id="t-desc" type="text" placeholder="Description" class="w-full p-3 bg-gray-700 rounded-lg border border-gray-600">
+                <input id="t-amount" type="number" placeholder="Amount" class="w-full p-3 bg-gray-700 rounded-lg border border-gray-600">
+                <select id="t-type" onchange="updateGoalSelect()" class="w-full p-3 bg-gray-700 rounded-lg border border-gray-600">
+                    <option value="Expense">Expense</option>
+                    <option value="Income">Income</option>
+                    <option value="Transfer">Transfer to Savings</option>
+                </select>
+                <select id="t-cat" class="w-full p-3 bg-gray-700 rounded-lg border border-gray-600">
+                    <option>Food</option><option>Rent</option><option>Salary</option><option>Shopping</option><option>Travel</option><option>Other</option>
+                </select>
+                <select id="t-acc" class="w-full p-3 bg-gray-700 rounded-lg border border-gray-600"></select>
+                <select id="t-goal" class="hidden w-full p-3 bg-gray-700 rounded-lg border border-gray-600"></select>
+                <div class="flex gap-4">
+                    <button onclick="closeModal()" class="flex-1 py-2 bg-gray-600 rounded-lg" data-i18n="cancel">Cancel</button>
+                    <button onclick="addTransaction()" class="flex-1 py-2 bg-blue-600 rounded-lg" data-i18n="save">Save</button>
+                </div>
+            </div>
+        </div>
+        <div id="account-modal" class="hidden bg-gray-800 p-6 rounded-2xl w-full max-w-md border border-gray-700">
+            <h3 class="text-xl font-bold mb-4">New Account</h3>
+            <div class="space-y-4">
+                <input id="acc-name" type="text" placeholder="Account Name" class="w-full p-3 bg-gray-700 rounded-lg border border-gray-600">
+                <input id="acc-bal" type="number" placeholder="Initial Balance" class="w-full p-3 bg-gray-700 rounded-lg border border-gray-600">
+                <select id="acc-type" class="w-full p-3 bg-gray-700 rounded-lg border border-gray-600">
+                    <option>Cash</option><option>Bank Card</option><option>Savings</option>
+                </select>
+                <div class="flex gap-4">
+                    <button onclick="closeModal()" class="flex-1 py-2 bg-gray-600 rounded-lg">Cancel</button>
+                    <button onclick="addAccount()" class="flex-1 py-2 bg-blue-600 rounded-lg">Create</button>
+                </div>
+            </div>
+        </div>
+        <div id="budget-modal" class="hidden bg-gray-800 p-6 rounded-2xl w-full max-w-md border border-gray-700">
+            <h3 class="text-xl font-bold mb-4">Set Category Budget</h3>
+            <div class="space-y-4">
+                <select id="bud-cat" class="w-full p-3 bg-gray-700 rounded-lg border border-gray-600">
+                    <option>Food</option><option>Rent</option><option>Shopping</option><option>Travel</option><option>Other</option>
+                </select>
+                <input id="bud-lim" type="number" placeholder="Monthly Limit" class="w-full p-3 bg-gray-700 rounded-lg border border-gray-600">
+                <div class="flex gap-4">
+                    <button onclick="closeModal()" class="flex-1 py-2 bg-gray-600 rounded-lg">Cancel</button>
+                    <button onclick="addBudget()" class="flex-1 py-2 bg-blue-600 rounded-lg">Set</button>
+                </div>
+            </div>
+        </div>
+        <div id="goal-modal" class="hidden bg-gray-800 p-6 rounded-2xl w-full max-w-md border border-gray-700">
+            <h3 class="text-xl font-bold mb-4">Set Savings Goal</h3>
+            <div class="space-y-4">
+                <input id="goal-name" type="text" placeholder="Goal Name" class="w-full p-3 bg-gray-700 rounded-lg border border-gray-600">
+                <input id="goal-target" type="number" placeholder="Target Amount" class="w-full p-3 bg-gray-700 rounded-lg border border-gray-600">
+                <input id="goal-cur" type="number" placeholder="Already Saved" class="w-full p-3 bg-gray-700 rounded-lg border border-gray-600">
+                <div class="flex gap-4">
+                    <button onclick="closeModal()" class="flex-1 py-2 bg-gray-600 rounded-lg">Cancel</button>
+                    <button onclick="addGoal()" class="flex-1 py-2 bg-blue-600 rounded-lg">Track</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
